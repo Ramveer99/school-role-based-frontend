@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { api } from '../lib/api';
 import { useAuth } from '../contexts/AuthContext';
 import { useToast } from '../contexts/ToastContext';
@@ -114,18 +115,19 @@ export default function Teachers() {
     return (<div className="p-4 lg:p-6">
       <div className="flex flex-wrap items-center justify-between gap-4 mb-5">
         <div>
-          <h2 className="font-display font-extrabold text-xl">Teachers Management</h2>
+          <h1 className="font-display font-extrabold text-xl">Teachers Management</h1>
           <p className="text-sm text-slate-500">Faculty directory and assignments</p>
         </div>
+        {canAdd && <Link to="/teachers/new" className="h-10 px-5 rounded-xl bg-[#2563EB] text-white text-sm font-bold flex items-center gap-2"><i className="fa-solid fa-plus"></i> Add Teacher</Link>}
       </div>
 
       <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
         <div className="p-4 flex flex-wrap gap-3 border-b border-slate-100 bg-[#F8FAFC]/60">
           <div className="relative flex-1 min-w-[220px]">
             <i className="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-            <input value={q} onChange={e => setQ(e.target.value)} placeholder="Search teacher..." className="w-full h-10 pl-9 pr-4 rounded-xl border border-slate-200 bg-white text-sm"/>
+            <input aria-label="Search teachers" value={q} onChange={e => setQ(e.target.value)} placeholder="Search teacher..." className="w-full h-10 pl-9 pr-4 rounded-xl border border-slate-200 bg-white text-sm"/>
           </div>
-          <select value={dept} onChange={e => setDept(e.target.value)} className="h-10 px-3 rounded-xl border border-slate-200 bg-white text-sm">
+          <select aria-label="Filter by department" value={dept} onChange={e => setDept(e.target.value)} className="h-10 px-3 rounded-xl border border-slate-200 bg-white text-sm">
             <option value="">All Departments</option>
             {['Science', 'Mathematics', 'English', 'Commerce', 'Social Science', 'Computer Science', 'Arts'].map(d => <option key={d} value={d}>{d}</option>)}
           </select>
@@ -159,9 +161,9 @@ export default function Teachers() {
                   <td className="px-4 py-3"><span className={`px-2.5 py-1 rounded-full text-xs font-bold ${t.status === 'Active' ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}`}>{t.status}</span></td>
                   <td className="px-4 py-3 text-right">
                     <div className="flex justify-end gap-1">
-                      <button type="button" title="View" onClick={() => openView(t.id)} className="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-500"><i className="fa-regular fa-eye text-xs"></i></button>
-                      <button type="button" title="Edit" onClick={() => openEdit(t.id)} className="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-500"><i className="fa-regular fa-pen-to-square text-xs"></i></button>
-                      {canAdd && <button onClick={() => del(t.id)} className="w-8 h-8 rounded-lg hover:bg-red-50 text-red-500"><i className="fa-regular fa-trash-can text-xs"></i></button>}
+                      <button type="button" aria-label={`View ${t.full_name}`} title="View" onClick={() => openView(t.id)} className="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-500"><i aria-hidden="true" className="fa-regular fa-eye text-xs"></i></button>
+                      <button type="button" aria-label={`Edit ${t.full_name}`} title="Edit" onClick={() => openEdit(t.id)} className="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-500"><i aria-hidden="true" className="fa-regular fa-pen-to-square text-xs"></i></button>
+                      {canAdd && <button type="button" aria-label={`Delete ${t.full_name}`} onClick={() => del(t.id)} className="w-8 h-8 rounded-lg hover:bg-red-50 text-red-500"><i aria-hidden="true" className="fa-regular fa-trash-can text-xs"></i></button>}
                     </div>
                   </td>
                 </tr>))}

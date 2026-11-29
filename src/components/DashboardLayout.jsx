@@ -85,7 +85,7 @@ export default function DashboardLayout() {
           <div className="w-9 h-9 rounded-xl bg-[#2563EB] flex items-center justify-center text-white"><i className="fa-solid fa-graduation-cap text-sm"></i></div>
           <div className="ml-3">
             <div className="font-display font-extrabold text-[15px] leading-none">EduZaap</div>
-            <div className="text-[10px] tracking-[0.14em] font-bold text-slate-400">SCHOOL ERP</div>
+            <div className="text-[10px] tracking-[0.14em] font-bold text-slate-600">SCHOOL ERP</div>
           </div>
           <button onClick={() => setSbOpen(false)} className="ml-auto lg:hidden w-8 h-8 rounded-lg bg-slate-50 flex items-center justify-center"><i className="fa-solid fa-xmark"></i></button>
         </div>
@@ -125,7 +125,7 @@ export default function DashboardLayout() {
         <header className="h-[68px] bg-white border-b border-slate-200 flex items-center gap-4 px-4 lg:px-6 shrink-0 sticky top-0 z-20">
           <button onClick={() => setSbOpen(true)} className="lg:hidden w-10 h-10 rounded-xl border border-slate-200 flex items-center justify-center"><i className="fa-solid fa-bars"></i></button>
           <div className="hidden lg:flex items-center gap-2 text-sm">
-            <Link to="/dashboard" className="text-slate-400 hover:text-slate-600">Home</Link>
+            <Link to="/dashboard" className="text-slate-600 hover:text-slate-700">Home</Link>
             <span className="text-slate-300">/</span>
             <span className="font-semibold text-slate-900">{crumb}</span>
           </div>
@@ -136,7 +136,7 @@ export default function DashboardLayout() {
           <div className="ml-auto flex items-center gap-2 lg:gap-3 relative">
             <button onClick={() => { setNotifOpen(!notifOpen); setPmOpen(false); }} aria-label="Toggle notifications" aria-expanded={notifOpen} className="relative w-10 h-10 rounded-xl border border-slate-200 bg-white flex items-center justify-center hover:bg-slate-50">
               <i className="fa-regular fa-bell text-slate-600"></i>
-              {notifications.length > 0 && <span className="absolute -top-1 -right-1 min-w-5 h-5 px-1 rounded-full bg-[#EF4444] text-white text-[10px] font-bold flex items-center justify-center">{notifications.length > 99 ? '99+' : notifications.length}</span>}
+              {notifications.length > 0 && <span className="absolute -top-1 -right-1 min-w-5 h-5 px-1 rounded-full bg-[#DC2626] text-white text-[10px] font-bold flex items-center justify-center">{notifications.length > 99 ? '99+' : notifications.length}</span>}
             </button>
             <div className="hidden sm:flex items-center gap-3 pl-3 border-l border-slate-200">
               <div className="text-right hidden lg:block">

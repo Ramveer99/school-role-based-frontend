@@ -102,7 +102,7 @@ export default function Parents() {
           <h2 className="font-display font-extrabold text-xl">Parents Directory</h2>
           <p className="text-sm text-slate-500">All parents linked to students in your organization</p>
         </div>
-        {canAdd && <Link to="/parents/new" className="h-10 px-5 rounded-xl bg-[#2563EB] text-white text-sm font-bold flex items-center gap-2"><i className="fa-solid fa-plus"></i> Add Parent</Link>}
+        {/* {canAdd && <Link to="/parents/new" className="h-10 px-5 rounded-xl bg-[#2563EB] text-white text-sm font-bold flex items-center gap-2"><i className="fa-solid fa-plus"></i> Add Parent</Link>} */}
       </div>
 
       <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">

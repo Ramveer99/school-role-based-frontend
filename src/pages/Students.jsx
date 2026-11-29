@@ -118,7 +118,7 @@ export default function Students() {
     return (<div className="p-4 lg:p-6">
       <div className="flex flex-wrap items-center justify-between gap-4 mb-5">
         <div>
-          <h2 className="font-display font-extrabold text-xl">Students Management</h2>
+          <h1 className="font-display font-extrabold text-xl">Students Management</h1>
           <p className="text-sm text-slate-500">Manage all student records and profiles</p>
         </div>
         <div className="flex gap-2">
@@ -133,9 +133,9 @@ export default function Students() {
             <i className="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
             <input value={q} onChange={e => setQ(e.target.value)} placeholder="Search by name, admission no..." className="w-full h-10 pl-9 pr-4 rounded-xl border border-slate-200 bg-white text-sm"/>
           </div>
-          <select value={cls} onChange={e => setCls(e.target.value)} className="h-10 px-3 rounded-xl border border-slate-200 bg-white text-sm"><option value="">All Classes</option>{['10', '9', '8', '7', '6', '5'].map(c => <option key={c} value={c}>{c}</option>)}</select>
-          <select value={sec} onChange={e => setSec(e.target.value)} className="h-10 px-3 rounded-xl border border-slate-200 bg-white text-sm"><option value="">All Sections</option>{['A', 'B', 'C'].map(s => <option key={s} value={s}>{s}</option>)}</select>
-          <select value={status} onChange={e => setStatus(e.target.value)} className="h-10 px-3 rounded-xl border border-slate-200 bg-white text-sm"><option value="">All Status</option><option>Active</option><option>Inactive</option></select>
+          <select aria-label="Filter by class" value={cls} onChange={e => setCls(e.target.value)} className="h-10 px-3 rounded-xl border border-slate-200 bg-white text-sm"><option value="">All Classes</option>{['10', '9', '8', '7', '6', '5'].map(c => <option key={c} value={c}>{c}</option>)}</select>
+          <select aria-label="Filter by section" value={sec} onChange={e => setSec(e.target.value)} className="h-10 px-3 rounded-xl border border-slate-200 bg-white text-sm"><option value="">All Sections</option>{['A', 'B', 'C'].map(s => <option key={s} value={s}>{s}</option>)}</select>
+          <select aria-label="Filter by status" value={status} onChange={e => setStatus(e.target.value)} className="h-10 px-3 rounded-xl border border-slate-200 bg-white text-sm"><option value="">All Status</option><option>Active</option><option>Inactive</option></select>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
@@ -172,7 +172,7 @@ export default function Students() {
                     <div className="flex justify-end gap-1">
                       <button type="button" title="View" onClick={() => openView(s.id)} className="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-500"><i className="fa-regular fa-eye text-xs"></i></button>
                       <button type="button" title="Edit" onClick={() => openEdit(s.id)} className="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-500"><i className="fa-regular fa-pen-to-square text-xs"></i></button>
-                      {canAdd && <button onClick={() => del(s.id)} className="w-8 h-8 rounded-lg hover:bg-red-50 text-red-500"><i className="fa-regular fa-trash-can text-xs"></i></button>}
+                      {canAdd && <button type="button" aria-label={`Delete ${s.full_name}`} onClick={() => del(s.id)} className="w-8 h-8 rounded-lg hover:bg-red-50 text-red-500"><i aria-hidden="true" className="fa-regular fa-trash-can text-xs"></i></button>}
                     </div>
                   </td>
                 </tr>))}

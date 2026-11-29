@@ -29,6 +29,7 @@ export function AvatarImg({
           background: colors?.background || '#E5E7EB',
           color: colors?.color || '#374151',
         }}
+        role="img"
         aria-label={alt || name || 'Avatar'}
       >
         {getInitialLetter(name)}
