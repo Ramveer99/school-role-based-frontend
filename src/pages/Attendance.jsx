@@ -20,6 +20,7 @@ export default function Attendance() {
     const [date, setDate] = useState(new Date().toISOString().slice(0, 10));
     const [loading, setLoading] = useState(true);
     const [savingIds, setSavingIds] = useState({});
+    const [bulkSaving, setBulkSaving] = useState(false);
 
     const canMark = profile && ['admin', 'super_admin', 'teacher'].includes(profile.role);
 
@@ -94,6 +95,28 @@ export default function Attendance() {
     const absent = filtered.filter((s) => status[s.id] === 'absent').length;
     const late = filtered.filter((s) => status[s.id] === 'late').length;
     const pct = filtered.length ? Math.round((present / filtered.length) * 100) : 0;
+    const allPresent = filtered.length > 0 && filtered.every((student) => status[student.id] === 'present');
+    const attendanceSummary = loading
+        ? 'Loading attendance'
+        : allPresent
+            ? 'All present'
+            : filtered.length > 0 && absent === filtered.length
+                ? 'All absent'
+                : filtered.length > 0 && late === filtered.length
+                    ? 'All late'
+                    : 'Mixed attendance';
+
+    const setAllStudentsStatus = async (value) => {
+        if (!canMark || bulkSaving || Object.keys(savingIds).length > 0) return;
+
+        setBulkSaving(true);
+        try {
+            await Promise.all(filtered.map((student) => setStudentStatus(student, value)));
+        }
+        finally {
+            setBulkSaving(false);
+        }
+    };
 
     const exportAttendance = () => {
         const csvCell = (value) => {
@@ -195,8 +218,31 @@ export default function Attendance() {
         </div>
         <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden">
           <div className="overflow-x-auto">
+            <div className="flex items-center justify-end gap-3 px-8 py-3 border-b border-slate-200">
+            {canMark && <><span>{attendanceSummary}</span><button
+                        type="button"
+                        role="switch"
+                        aria-checked={allPresent}
+                        aria-label="Mark all students present; turn off to mark all absent"
+                        onClick={() => setAllStudentsStatus(allPresent ? 'absent' : 'present')}
+                        disabled={loading || filtered.length === 0 || bulkSaving || Object.keys(savingIds).length > 0}
+                        className={`relative h-6 w-11 rounded-full transition disabled:cursor-not-allowed disabled:opacity-50 ${allPresent ? 'bg-emerald-500' : 'bg-slate-300'}`}
+                      >
+                        <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all ${allPresent ? 'left-[22px]' : 'left-0.5'}`}/>
+                      </button></>}
+                      </div>
             <table className="w-full text-sm">
-              <thead className="bg-[#F8FAFC] text-[11px] font-bold tracking-widest text-slate-500"><tr><th className="text-left px-4 py-3">Student</th><th className="text-left px-4 py-3">Roll</th><th className="text-center px-4 py-3">Status</th></tr></thead>
+              <thead className="bg-[#F8FAFC] text-[11px] font-bold tracking-widest text-slate-500">
+                <tr>
+                  <th className="text-left px-4 py-3">Student</th>
+                  <th className="text-left px-4 py-3">Roll</th>
+                  <th className="text-center px-4 py-3">
+                    <div className="flex items-center justify-center gap-3">
+                      <span>Status</span>
+                    </div>
+                  </th>
+                </tr>
+              </thead>
               <tbody className="divide-y divide-slate-100">
                 {loading && <tr><td colSpan={3} className="py-10 text-center text-slate-400">Loading attendance...</td></tr>}
                 {!loading && filtered.length === 0 && <tr><td colSpan={3} className="py-10 text-center text-slate-400">No students in this class yet.</td></tr>}
@@ -204,7 +250,7 @@ export default function Attendance() {
                     <td className="px-4 py-3"><div className="flex items-center gap-3"><AvatarImg src={s.avatar_url} name={s.full_name} colors="2563EB,0EA5E9" className="w-9 h-9 rounded-full bg-white object-cover"/><div className="font-semibold">{s.full_name}</div></div></td>
                     <td className="px-4 py-3 text-slate-600">{s.roll_no}</td>
                     <td className="px-4 py-3"><div className="flex justify-center gap-1">
-                      {['present', 'absent', 'late'].map((k) => (<button key={k} onClick={() => setStudentStatus(s, k)} disabled={!canMark || savingIds[s.id]} className={`px-3 py-1 rounded-lg text-xs font-bold disabled:cursor-not-allowed disabled:opacity-60 ${status[s.id] === k ? (k === 'present' ? 'bg-emerald-500 text-white' : k === 'absent' ? 'bg-red-500 text-white' : 'bg-amber-500 text-white') : 'bg-slate-100 text-slate-500 hover:bg-slate-200 disabled:hover:bg-slate-100'}`}>{k[0].toUpperCase() + k.slice(1)}</button>))}
+                      {['present', 'absent', 'late'].map((k) => (<button key={k} onClick={() => setStudentStatus(s, k)} disabled={!canMark || bulkSaving || savingIds[s.id]} className={`px-3 py-1 rounded-lg text-xs font-bold disabled:cursor-not-allowed disabled:opacity-60 ${status[s.id] === k ? (k === 'present' ? 'bg-emerald-500 text-white' : k === 'absent' ? 'bg-red-500 text-white' : 'bg-amber-500 text-white') : 'bg-slate-100 text-slate-500 hover:bg-slate-200 disabled:hover:bg-slate-100'}`}>{k[0].toUpperCase() + k.slice(1)}</button>))}
                     </div></td>
                   </tr>))}
               </tbody>
