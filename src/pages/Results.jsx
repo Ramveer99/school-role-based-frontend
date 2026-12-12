@@ -42,7 +42,11 @@ export default function Results() {
             if (canPostResults) {
                 requests.push(api.get('/api/exams').catch(() => []));
             }
-            const [resultsData, dashboard, studentRows = [], examRows = []] = await Promise.all(requests);
+            const [resultsData, dashboard, studentResponse = [], examRows = []] = await Promise.all(requests);
+            const studentRows = Array.isArray(studentResponse) ? studentResponse : studentResponse?.data;
+            if (!Array.isArray(studentRows)) {
+                throw new Error('Invalid students response from server');
+            }
             setResults(resultsData);
             setStudents(studentRows);
             setExams(examRows);

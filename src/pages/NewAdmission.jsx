@@ -4,6 +4,12 @@ import { api } from '../lib/api';
 import { useAuth } from '../contexts/AuthContext';
 import { useToast } from '../contexts/ToastContext';
 import ImageUploadField from '../components/ImageUploadField';
+
+function asList(response) {
+    if (Array.isArray(response)) return response;
+    return Array.isArray(response?.data) ? response.data : [];
+}
+
 export default function NewAdmission() {
     const { toast } = useToast();
     const { profile } = useAuth();
@@ -38,12 +44,16 @@ export default function NewAdmission() {
                     requests.push(api.get('/api/organizations').catch(() => []));
                 }
                 const [t, p, c, orgs] = await Promise.all(requests);
-                setTeachers(t);
-                setParents(p);
-                setClasses(c);
-                if (profile?.role === 'super_admin' && Array.isArray(orgs)) {
-                    setOrganizations(orgs);
-                    if (orgs.length === 1) setOrganizationId(String(orgs[0].id));
+                const teacherRows = asList(t);
+                const parentRows = asList(p);
+                const classRows = asList(c);
+                const organizationRows = asList(orgs);
+                setTeachers(teacherRows);
+                setParents(parentRows);
+                setClasses(classRows);
+                if (profile?.role === 'super_admin') {
+                    setOrganizations(organizationRows);
+                    if (organizationRows.length === 1) setOrganizationId(String(organizationRows[0].id));
                 }
             }
             catch { }

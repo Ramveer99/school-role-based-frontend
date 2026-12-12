@@ -116,7 +116,14 @@ export default function Fees() {
             const results = await Promise.all(requests);
             setFees(results[0]);
             setStats(results[1]);
-            if (isAdmin) setStudents(results[2]);
+            if (isAdmin) {
+                const studentResponse = results[2];
+                const studentRows = Array.isArray(studentResponse) ? studentResponse : studentResponse?.data;
+                if (!Array.isArray(studentRows)) {
+                    throw new Error('Invalid students response from server');
+                }
+                setStudents(studentRows);
+            }
         } catch (e) {
             toast(e.message, 'error');
         } finally {

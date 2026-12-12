@@ -25,10 +25,15 @@ export default function Attendance() {
     const canMark = profile && ['admin', 'super_admin', 'teacher'].includes(profile.role);
 
     const loadStudents = useCallback(async () => {
-        const s = await api.get('/api/students');
-        setStudents(s);
-        if (s.length) {
-            const classes = Array.from(new Set(s.map((x) => `${x.class_grade}-${x.section}`)));
+        const response = await api.get('/api/students');
+        const rows = Array.isArray(response) ? response : response?.data;
+        if (!Array.isArray(rows)) {
+            throw new Error('Invalid students response from server');
+        }
+
+        setStudents(rows);
+        if (rows.length) {
+            const classes = Array.from(new Set(rows.map((x) => `${x.class_grade}-${x.section}`)));
             setCls((prev) => (classes.includes(prev) ? prev : classes[0]));
         }
     }, []);
