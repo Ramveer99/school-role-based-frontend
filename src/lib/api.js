@@ -60,10 +60,12 @@ async function getPaginated(path, params) {
     };
   }
 
-  if (!Array.isArray(result?.data) || !Number.isInteger(result.total) || result.total < 0) {
+  const total = result?.total ?? result?.pagination?.total ?? result?.meta?.total;
+  const normalizedTotal = total === undefined ? result?.data?.length : Number(total);
+  if (!Array.isArray(result?.data) || !Number.isInteger(normalizedTotal) || normalizedTotal < 0) {
     throw new Error('Invalid paginated response from server');
   }
-  return result;
+  return { ...result, total: normalizedTotal };
 }
 
 export const api = {
