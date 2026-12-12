@@ -122,17 +122,18 @@ export default function DashboardLayout() {
 
       {/* Main */}
       <div className="flex-1 flex flex-col min-w-0 bg-[#F8FAFC]">
-        <header className="h-[68px] bg-white border-b border-slate-200 flex items-center gap-4 px-4 lg:px-6 shrink-0 sticky top-0 z-20">
+        <header className="relative h-[68px] bg-white border-b border-slate-200 flex items-center gap-4 px-4 lg:px-6 shrink-0 sticky top-0 z-20">
           <button onClick={() => setSbOpen(true)} className="lg:hidden w-10 h-10 rounded-xl border border-slate-200 flex items-center justify-center"><i className="fa-solid fa-bars"></i></button>
           <div className="hidden lg:flex items-center gap-2 text-sm">
             <Link to="/dashboard" className="text-slate-600 hover:text-slate-700">Home</Link>
             <span className="text-slate-300">/</span>
             <span className="font-semibold text-slate-900">{crumb}</span>
           </div>
-          <div className="flex-1 lg:max-w-[420px] relative hidden md:block">
-            <i className="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-            <input placeholder="Search students, teachers, classes..." className="w-full h-10 pl-9 pr-4 rounded-xl border border-slate-200 bg-[#F8FAFC] text-sm placeholder:text-slate-400"/>
-          </div>
+          {profile.organization_name && (
+            <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 max-w-[42%] truncate text-center text-sm font-bold text-slate-900">
+              {profile.organization_name}
+            </div>
+          )}
           <div className="ml-auto flex items-center gap-2 lg:gap-3 relative">
             <button onClick={() => { setNotifOpen(!notifOpen); setPmOpen(false); }} aria-label="Toggle notifications" aria-expanded={notifOpen} className="relative w-10 h-10 rounded-xl border border-slate-200 bg-white flex items-center justify-center hover:bg-slate-50">
               <i className="fa-regular fa-bell text-slate-600"></i>
