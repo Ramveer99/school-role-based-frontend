@@ -1,25 +1,34 @@
-import { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useCallback, useEffect, useState } from 'react';
 import { api } from '../lib/api';
 import { useAuth } from '../contexts/AuthContext';
 import { useToast } from '../contexts/ToastContext';
 import RecordModal, { DetailField, FormField } from '../components/RecordModal';
 import { AvatarImg } from '../components/Avatar';
 import EditPhotoField from '../components/EditPhotoField';
+import TablePagination from '../components/TablePagination';
 export default function Parents() {
     const { profile } = useAuth();
     const { toast } = useToast();
     const [rows, setRows] = useState([]);
     const [loading, setLoading] = useState(true);
     const [q, setQ] = useState('');
+    const [page, setPage] = useState(1);
+    const [pageSize, setPageSize] = useState(10);
+    const [total, setTotal] = useState(0);
     const [viewRecord, setViewRecord] = useState(null);
     const [editRecord, setEditRecord] = useState(null);
     const [editForm, setEditForm] = useState(null);
     const [saving, setSaving] = useState(false);
-    const load = async () => {
+    const load = useCallback(async () => {
         setLoading(true);
         try {
-            setRows(await api.get('/api/parents'));
+            const result = await api.getPaginated('/api/parents', {
+                page,
+                limit: pageSize,
+                search: q,
+            });
+            setRows(result.data);
+            setTotal(result.total);
         }
         catch (e) {
             toast(e.message, 'error');
@@ -27,9 +36,11 @@ export default function Parents() {
         finally {
             setLoading(false);
         }
-    };
-    useEffect(() => { load(); }, []);
-    const filtered = useMemo(() => rows.filter(r => !q || r.full_name?.toLowerCase().includes(q.toLowerCase()) || r.email?.toLowerCase().includes(q.toLowerCase())), [rows, q]);
+    }, [page, pageSize, q, toast]);
+    useEffect(() => { load(); }, [load]);
+    const pageCount = Math.max(1, Math.ceil(total / pageSize));
+    const currentPage = Math.min(page, pageCount);
+    const paginatedRows = rows;
     const canAdd = profile && (profile.role === 'admin' || profile.role === 'super_admin');
     const del = async (id) => {
         if (!confirm('Delete this parent?'))
@@ -109,7 +120,7 @@ export default function Parents() {
         <div className="p-4 border-b border-slate-100 bg-[#F8FAFC]/60">
           <div className="relative flex-1 min-w-[220px]">
             <i className="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-            <input value={q} onChange={e => setQ(e.target.value)} placeholder="Search parents by name or email..." className="w-full h-10 pl-9 pr-4 rounded-xl border border-slate-200 bg-white text-sm"/>
+            <input value={q} onChange={e => { setQ(e.target.value); setPage(1); }} placeholder="Search parents by name or email..." className="w-full h-10 pl-9 pr-4 rounded-xl border border-slate-200 bg-white text-sm"/>
           </div>
         </div>
         <div className="overflow-x-auto">
@@ -126,8 +137,8 @@ export default function Parents() {
             </thead>
             <tbody className="divide-y divide-slate-100">
               {loading && <tr><td colSpan={6} className="px-4 py-8 text-center text-slate-400">Loading...</td></tr>}
-              {!loading && filtered.length === 0 && <tr><td colSpan={6} className="px-4 py-10 text-center text-slate-400">No parents yet. Parents are auto-created via New Admission.</td></tr>}
-              {filtered.map(p => (<tr key={p.id} className="hover:bg-slate-50/60">
+              {!loading && rows.length === 0 && <tr><td colSpan={6} className="px-4 py-10 text-center text-slate-400">No parents yet. Parents are auto-created via New Admission.</td></tr>}
+              {paginatedRows.map(p => (<tr key={p.id} className="hover:bg-slate-50/60">
                   <td className="px-4 py-3"><div className="flex items-center gap-3"><AvatarImg src={p.avatar_url} name={p.full_name} colors="8B5CF6,F59E0B,0EA5E9" className="w-9 h-9 rounded-full bg-white object-cover"/><div className="font-semibold">{p.full_name}</div></div></td>
                   <td className="px-4 py-3 text-slate-500 text-xs">{p.email}</td>
                   <td className="px-4 py-3 text-slate-600">{p.phone || '—'}</td>
@@ -146,6 +157,7 @@ export default function Parents() {
             </tbody>
           </table>
         </div>
+        <TablePagination page={currentPage} pageCount={pageCount} pageSize={pageSize} total={total} label="parents" onPageChange={setPage} onPageSizeChange={size => { setPageSize(size); setPage(1); }}/>
       </div>
 
       <RecordModal open={!!viewRecord} onClose={() => setViewRecord(null)} title="Parent Details">

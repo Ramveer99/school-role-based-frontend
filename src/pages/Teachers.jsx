@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../lib/api';
 import { useAuth } from '../contexts/AuthContext';
@@ -6,6 +6,7 @@ import { useToast } from '../contexts/ToastContext';
 import RecordModal, { DetailField, FormField } from '../components/RecordModal';
 import { AvatarImg } from '../components/Avatar';
 import EditPhotoField from '../components/EditPhotoField';
+import TablePagination from '../components/TablePagination';
 const DEPTS = ['Mathematics', 'Science', 'English', 'Social Science', 'Computer Science', 'Commerce', 'Arts', 'Physical Education'];
 export default function Teachers() {
     const { profile } = useAuth();
@@ -14,14 +15,24 @@ export default function Teachers() {
     const [loading, setLoading] = useState(true);
     const [q, setQ] = useState('');
     const [dept, setDept] = useState('');
+    const [page, setPage] = useState(1);
+    const [pageSize, setPageSize] = useState(10);
+    const [total, setTotal] = useState(0);
     const [viewRecord, setViewRecord] = useState(null);
     const [editRecord, setEditRecord] = useState(null);
     const [editForm, setEditForm] = useState(null);
     const [saving, setSaving] = useState(false);
-    const load = async () => {
+    const load = useCallback(async () => {
         setLoading(true);
         try {
-            setRows(await api.get('/api/teachers'));
+            const result = await api.getPaginated('/api/teachers', {
+                page,
+                limit: pageSize,
+                search: q,
+                department: dept,
+            });
+            setRows(result.data);
+            setTotal(result.total);
         }
         catch (e) {
             toast(e.message, 'error');
@@ -29,15 +40,11 @@ export default function Teachers() {
         finally {
             setLoading(false);
         }
-    };
-    useEffect(() => { load(); }, []);
-    const filtered = useMemo(() => rows.filter(r => {
-        if (q && !r.full_name?.toLowerCase().includes(q.toLowerCase()))
-            return false;
-        if (dept && r.department !== dept)
-            return false;
-        return true;
-    }), [rows, q, dept]);
+    }, [page, pageSize, q, dept, toast]);
+    useEffect(() => { load(); }, [load]);
+    const pageCount = Math.max(1, Math.ceil(total / pageSize));
+    const currentPage = Math.min(page, pageCount);
+    const paginatedRows = rows;
     const canAdd = profile && (profile.role === 'admin' || profile.role === 'super_admin');
     const del = async (id) => {
         if (!confirm('Delete this teacher?'))
@@ -125,9 +132,9 @@ export default function Teachers() {
         <div className="p-4 flex flex-wrap gap-3 border-b border-slate-100 bg-[#F8FAFC]/60">
           <div className="relative flex-1 min-w-[220px]">
             <i className="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-            <input aria-label="Search teachers" value={q} onChange={e => setQ(e.target.value)} placeholder="Search teacher..." className="w-full h-10 pl-9 pr-4 rounded-xl border border-slate-200 bg-white text-sm"/>
+            <input aria-label="Search teachers" value={q} onChange={e => { setQ(e.target.value); setPage(1); }} placeholder="Search teacher..." className="w-full h-10 pl-9 pr-4 rounded-xl border border-slate-200 bg-white text-sm"/>
           </div>
-          <select aria-label="Filter by department" value={dept} onChange={e => setDept(e.target.value)} className="h-10 px-3 rounded-xl border border-slate-200 bg-white text-sm">
+          <select aria-label="Filter by department" value={dept} onChange={e => { setDept(e.target.value); setPage(1); }} className="h-10 px-3 rounded-xl border border-slate-200 bg-white text-sm">
             <option value="">All Departments</option>
             {['Science', 'Mathematics', 'English', 'Commerce', 'Social Science', 'Computer Science', 'Arts'].map(d => <option key={d} value={d}>{d}</option>)}
           </select>
@@ -149,8 +156,8 @@ export default function Teachers() {
             </thead>
             <tbody className="divide-y divide-slate-100">
               {loading && <tr><td colSpan={9} className="px-4 py-8 text-center text-slate-400">Loading...</td></tr>}
-              {!loading && filtered.length === 0 && <tr><td colSpan={9} className="px-4 py-10 text-center text-slate-400">No teachers yet. Click “Add Teacher” to create one.</td></tr>}
-              {filtered.map(t => (<tr key={t.id} className="hover:bg-slate-50/60">
+              {!loading && rows.length === 0 && <tr><td colSpan={9} className="px-4 py-10 text-center text-slate-400">No teachers yet. Click “Add Teacher” to create one.</td></tr>}
+              {paginatedRows.map(t => (<tr key={t.id} className="hover:bg-slate-50/60">
                   <td className="px-4 py-3"><div className="flex items-center gap-3"><AvatarImg src={t.avatar_url} name={t.full_name} colors="2563EB,0EA5E9,10B981" className="w-9 h-9 rounded-full bg-white object-cover"/><div><div className="font-semibold">{t.full_name}</div><div className="text-xs text-slate-500">{t.phone || '—'}</div></div></div></td>
                   <td className="px-4 py-3 font-mono text-xs">{t.employee_id}</td>
                   <td className="px-4 py-3 font-mono text-xs">{t.national_id || '—'}</td>
@@ -170,6 +177,7 @@ export default function Teachers() {
             </tbody>
           </table>
         </div>
+        <TablePagination page={currentPage} pageCount={pageCount} pageSize={pageSize} total={total} label="teachers" onPageChange={setPage} onPageSizeChange={size => { setPageSize(size); setPage(1); }}/>
       </div>
 
       <RecordModal open={!!viewRecord} onClose={() => setViewRecord(null)} title="Teacher Details">

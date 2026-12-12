@@ -29,8 +29,46 @@ async function uploadAvatarImage(path, file) {
   return authFetch(path, { method: 'POST', body: JSON.stringify({ image }) });
 }
 
+async function getPaginated(path, params) {
+  const query = new URLSearchParams();
+  for (const [key, value] of Object.entries(params)) {
+    if (value !== '' && value !== null && value !== undefined) {
+      query.set(key, String(value));
+    }
+  }
+
+  const result = await authFetch(`${path}?${query}`);
+  if (Array.isArray(result)) {
+    const search = String(params.search || '').trim().toLowerCase();
+    const filters = ['class_grade', 'section', 'status', 'department'];
+    const filtered = result.filter((row) => {
+      if (search) {
+        const searchableValues = [row.full_name, row.name, row.email, row.admission_no];
+        if (!searchableValues.some(value => String(value || '').toLowerCase().includes(search))) {
+          return false;
+        }
+      }
+
+      return filters.every((key) => (
+        !params[key] || String(row[key] ?? '') === String(params[key])
+      ));
+    });
+    const start = (params.page - 1) * params.limit;
+    return {
+      data: filtered.slice(start, start + params.limit),
+      total: filtered.length,
+    };
+  }
+
+  if (!Array.isArray(result?.data) || !Number.isInteger(result.total) || result.total < 0) {
+    throw new Error('Invalid paginated response from server');
+  }
+  return result;
+}
+
 export const api = {
   get: (path) => authFetch(path),
+  getPaginated,
   post: (path, body) => authFetch(path, { method: 'POST', body: JSON.stringify(body) }),
   patch: (path, body) => authFetch(path, { method: 'PATCH', body: JSON.stringify(body) }),
   put: (path, body) => authFetch(path, { method: 'PUT', body: JSON.stringify(body) }),
